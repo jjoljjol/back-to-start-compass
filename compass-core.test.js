@@ -5,6 +5,7 @@ import {
   isValidPoint, cleanPoint, createSession, normalizeSession, appendPoint,
   sessionStats, trailLength, shouldAcceptUpdate, serializeSession, parseSession,
   loadStoredSession, saveStoredSession, clearStoredSession,
+  START_ACCURACY_GATE_M, accuracyAcceptable, shouldSaveStart,
 } from './compass-core.js';
 import { haversineMeters, bearingDeg, toRad } from './geo-core.js';
 
@@ -125,6 +126,41 @@ test('sessionStats and trailLength match haversine and bearing', () => {
   assert.ok(Math.abs(eStats.bearingDeg - 270) < 2, `looking from east back to origin is west: ${eStats.bearingDeg}`);
   const direct = bearingDeg(east, origin);
   assert.ok(Math.abs(direct - 270) < 2);
+});
+
+test('start accuracy gate constant is 30 m and bad accuracy needs confirmation before saving', () => {
+  assert.equal(START_ACCURACY_GATE_M, 30);
+  assert.equal(accuracyAcceptable(0), true);
+  assert.equal(accuracyAcceptable(10), true);
+  assert.equal(accuracyAcceptable(30), true);
+  assert.equal(accuracyAcceptable('8'), true);
+  assert.equal(accuracyAcceptable(30.1), false);
+  assert.equal(accuracyAcceptable(31), false);
+  assert.equal(accuracyAcceptable(250), false);
+  assert.equal(accuracyAcceptable(null), false);
+  assert.equal(accuracyAcceptable(undefined), false);
+  assert.equal(accuracyAcceptable(''), false);
+  assert.equal(accuracyAcceptable(NaN), false);
+  assert.equal(accuracyAcceptable(-1), false);
+  assert.equal(accuracyAcceptable(45, 50), true);
+
+  // Good accuracy saves directly and never calls the confirm callback.
+  let asked = 0;
+  assert.equal(shouldSaveStart(8, () => { asked += 1; return false; }), true);
+  assert.equal(asked, 0);
+  assert.equal(shouldSaveStart(30, () => { asked += 1; return false; }), true);
+  assert.equal(asked, 0);
+  // Bad or missing accuracy saves only after the injected confirm returns true.
+  assert.equal(shouldSaveStart(45, () => { asked += 1; return false; }), false);
+  assert.equal(asked, 1);
+  assert.equal(shouldSaveStart(45, () => true), true);
+  assert.equal(shouldSaveStart(31, () => false), false);
+  assert.equal(shouldSaveStart(null, () => true), true);
+  assert.equal(shouldSaveStart(null, () => false), false);
+  assert.equal(shouldSaveStart(45), false, 'no confirm callback means do not save');
+  let seen = null;
+  assert.equal(shouldSaveStart(42, (acc, gate) => { seen = [acc, gate]; return true; }), true);
+  assert.deepEqual(seen, [42, 30]);
 });
 
 test('shouldAcceptUpdate throttles GPS updates to the chosen interval', () => {

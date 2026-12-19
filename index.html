@@ -14,14 +14,13 @@
 <meta property="og:site_name" content="AIorSI">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="google-adsense-account" content="ca-pub-9123074917105769">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Back to Start Compass","url":"https://jjoljjol.github.io/back-to-start-compass/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["en"],"description":"Save your starting GPS point with one tap and follow an offline arrow, distance and mini-map back to it from anywhere.","author":{"@type":"Organization","name":"AIorSI"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["One-tap START saves a high-accuracy start point","Rotating arrow from device heading and start bearing","Haversine distance in meters and kilometers","Accuracy, GPS signal color, battery level and Wake Lock","Tile-free trail mini-map with start, current position, north arrow and scale bar","GPS update interval 1, 5 or 10 seconds to save battery","Start point and trail saved only in localStorage, with one-tap clear","Works offline as an installed PWA"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. After the first visit the app is cached, and your start point and trail are saved on the device. Location and compass still need GPS and sensors, which work without mobile data."}},{"@type":"Question","name":"Does the GPS keep tracking when my screen turns off?","acceptedAnswer":{"@type":"Answer","text":"Usually no. Mobile browsers pause GPS when the screen turns off or the page goes to the background, and iPhone browsers cannot track in the background at all. Keep the page open and the screen on. Wake Lock can help keep the screen on where the browser supports it."}},{"@type":"Question","name":"Is my location sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Your location, start point and trail stay in this browser on your device. There is no server and no account. The site can show ads, but location data is never sent to us or anyone else."}},{"@type":"Question","name":"Why is the arrow wrong indoors or at the start?","acceptedAnswer":{"@type":"Answer","text":"GPS accuracy drops indoors, near tall buildings and under trees, so distance and direction can jump. The compass sensor can also need calibration: move the phone in a figure-8 shape. Check the accuracy value before you trust the arrow."}},{"@type":"Question","name":"Is this a replacement for a map or emergency service?","acceptedAnswer":{"@type":"Answer","text":"No. This is a simple helper that points to the point where you pressed START. It has no map tiles, roads or trails. For serious navigation or emergencies use official maps and local emergency services."}}]},{"@type":"HowTo","name":"Find your way back to your starting point","totalTime":"PT1M","tool":[{"@type":"HowToTool","name":"Phone with GPS and a modern browser"}],"step":[{"@type":"HowToStep","name":"Tap START at your starting point","text":"Stand still outdoors, open the page over HTTPS and allow location. The app saves a high-accuracy start point."},{"@type":"HowToStep","name":"Walk and keep the page open","text":"Keep the screen on while you walk. Choose a GPS update interval of 1, 5 or 10 seconds to save battery."},{"@type":"HowToStep","name":"Follow the arrow and the distance","text":"The big arrow turns toward your start point using the compass heading. The number shows the distance back."},{"@type":"HowToStep","name":"Return and clear","text":"When the distance reaches a few meters, you are back. Tap Clear to remove the saved start point and trail from this device."}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Back to Start Compass","url":"https://jjoljjol.github.io/back-to-start-compass/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["en"],"description":"Save your starting GPS point with one tap and follow an offline arrow, distance and mini-map back to it from anywhere.","author":{"@type":"Organization","name":"AIorSI"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["One-tap START saves a high-accuracy start point","Rotating arrow from an absolute compass heading (magnetic north, with declination notice) and a true-north start bearing","Haversine distance in meters and kilometers","A start point is saved only when GPS accuracy passes the 30 m gate or you confirm","Accuracy, GPS signal color, battery level and Wake Lock","Tile-free trail mini-map with start, current position, north arrow and scale bar","GPS update interval 1, 5 or 10 seconds to save battery","Start point and trail saved only in localStorage, with a confirmed clear","Works offline as an installed PWA"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. After the first visit the app is cached, and your start point and trail are saved on the device. Location and compass still need GPS and sensors, which work without mobile data."}},{"@type":"Question","name":"Does the GPS keep tracking when my screen turns off?","acceptedAnswer":{"@type":"Answer","text":"Usually no. Mobile browsers pause GPS when the screen turns off or the page goes to the background, and iPhone browsers cannot track in the background at all. Keep the page open and the screen on. Wake Lock can help keep the screen on where the browser supports it."}},{"@type":"Question","name":"Is my location sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Your location, start point and trail stay in this browser on your device. There is no server, no account and no ad script, and location data is never sent to us or anyone else."}},{"@type":"Question","name":"Why is the arrow wrong indoors or at the start?","acceptedAnswer":{"@type":"Answer","text":"GPS accuracy drops indoors, near tall buildings and under trees, so distance and direction can jump. The compass sensor can also need calibration: move the phone in a figure-8 shape. Check the accuracy value before you trust the arrow."}},{"@type":"Question","name":"Is this a replacement for a map or emergency service?","acceptedAnswer":{"@type":"Answer","text":"No. This is a simple helper that points to the point where you pressed START. It has no map tiles, roads or trails. For serious navigation or emergencies use official maps and local emergency services."}}]},{"@type":"HowTo","name":"Find your way back to your starting point","totalTime":"PT1M","tool":[{"@type":"HowToTool","name":"Phone with GPS and a modern browser"}],"step":[{"@type":"HowToStep","name":"Tap START at your starting point","text":"Stand still outdoors, open the page over HTTPS and allow location. The app saves a high-accuracy start point."},{"@type":"HowToStep","name":"Walk and keep the page open","text":"Keep the screen on while you walk. Choose a GPS update interval of 1, 5 or 10 seconds to save battery."},{"@type":"HowToStep","name":"Follow the arrow and the distance","text":"The big arrow turns toward your start point using the compass heading. The number shows the distance back."},{"@type":"HowToStep","name":"Return and clear","text":"When the distance reaches a few meters, you are back. Tap Clear and confirm to remove the saved start point and trail from this device."}]}]}
 </script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css?v=0.2.0">
+<link rel="stylesheet" href="./styles.css?v=0.2.1">
 </head>
 <body data-app-title="Back to Start Compass">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -78,12 +77,14 @@
         <p id="accuracy" class="big-value">—</p>
         <p id="signal" class="signal unknown"><span class="dot" aria-hidden="true"></span> <span id="signal-text">GPS: —</span></p>
         <p id="heading-source" class="hint">Heading: —</p>
+        <p id="north-reference" class="hint">North reference: —</p>
       </div>
     </div>
 
     <p id="heading-fallback" class="fyi" hidden>
-      No compass heading right now. The arrow and map use true north (north is up). For turn-by-turn direction, use your phone's default maps app. Walking faster than a slow stroll also gives a GPS heading.
+      No reliable compass heading. The arrow and map use true north (north is up). For turn-by-turn direction, use your phone's default maps app. Walking faster than a slow stroll also gives a GPS heading.
     </p>
+    <p id="declination-note" class="fyi" hidden></p>
 
     <dl class="stats">
       <div><dt>Trail</dt><dd id="trail-count">1 point</dd></div>
@@ -106,14 +107,14 @@
       <li><strong>Battery use.</strong> GPS, the compass sensor and the screen use a lot of battery. Choose 1, 5 or 10 seconds for the GPS update interval. A longer interval saves battery but shows fewer trail points.</li>
       <li><strong>HTTPS and permission are required.</strong> The page must be opened over HTTPS, and you must allow location access. Without permission the app cannot read your position.</li>
       <li><strong>Indoors and in cities the accuracy drops.</strong> Accuracy is shown as ± meters. Inside buildings, in tunnels, under trees or between tall buildings the signal can be weak or jump. Move to open sky and wait for a better fix.</li>
-      <li><strong>The compass needs calibration.</strong> A phone compass can drift, and it can be relative rather than true north. Move the phone in a figure-8 shape to calibrate. The arrow shows which way to turn, not a route: it does not know walls, rivers or roads.</li>
+      <li><strong>The compass needs an absolute heading and calibration.</strong> Only an absolute compass heading is used. If a device gives only a relative heading (alpha without an absolute flag), the app does not use it for direction and says so. The compass sensor shows magnetic north; the start bearing is computed as true north. If the device does not supply magnetic declination, the app shows “Declination not applied” and the arrow can be off by the local declination. Move the phone in a figure-8 shape to calibrate. The arrow shows which way to turn, not a route: it does not know walls, rivers or roads.</li>
       <li><strong>Not a safety or navigation device.</strong> This is a simple helper for the point where you pressed START. For hiking, wilderness, water or emergencies use official maps, a paper map and compass, and local emergency services.</li>
     </ul>
   </section>
 
   <section class="card" aria-labelledby="privacy-title">
     <h2 id="privacy-title">Your location stays on your device</h2>
-    <p id="privacy-note">Your start point and trail are saved only in this browser's local storage, so you can close the page and come back. Location data is never sent off your device: 0 bytes leave the phone. No account, no server, no tracking. Tap “Clear start point” to delete the saved data at any time.</p>
+    <p id="privacy-note">Your start point and trail are saved only in this browser's local storage, so you can close the page and come back. Location data is never sent off your device: 0 bytes leave the phone. No account, no server, no tracking, no ad script. Tap “Clear start point” and confirm to delete the saved data at any time.</p>
   </section>
 
   <aside class="ad-slot" hidden aria-hidden="true" data-ad-slot="below-content"></aside>
@@ -123,11 +124,11 @@
     <div class="info-grid">
       <article class="card">
         <h3>1. START saves one high-accuracy point</h3>
-        <p>Tap START where you are. The app asks GPS for one precise fix, stores it as your start point, then follows your position.</p>
+        <p>Tap START where you are. The app asks GPS for one precise fix. If the accuracy is worse than 30 m, it warns you first and saves only after you confirm. Then it follows your position.</p>
       </article>
       <article class="card">
         <h3>2. The arrow shows the turn</h3>
-        <p>The app compares the compass heading with the direction to your start point. The arrow turns by the difference, so turning your phone turns the arrow the same way.</p>
+        <p>The app compares an absolute compass heading with the direction to your start point. The compass sensor uses magnetic north and the start bearing uses true north. When the device supplies magnetic declination the app corrects for it; when it does not, the screen shows “Declination not applied”. Relative heading readings are never used.</p>
       </article>
       <article class="card">
         <h3>3. Distance uses the haversine formula</h3>
@@ -136,8 +137,8 @@
     </div>
     <details class="faq"><summary>Does it work offline?</summary><p>Yes. After the first visit the app is cached, and your start point and trail are saved on the device. Location and compass still need GPS and sensors, which work without mobile data.</p></details>
     <details class="faq"><summary>Does the GPS keep tracking when my screen turns off?</summary><p>Usually no. Mobile browsers pause GPS when the screen turns off or the page goes to the background, and iPhone browsers cannot track in the background at all. Keep the page open and the screen on. Wake Lock can help keep the screen on where the browser supports it.</p></details>
-    <details class="faq"><summary>Is my location sent anywhere?</summary><p>No. Your location, start point and trail stay in this browser on your device. There is no server and no account. The site can show ads, but location data is never sent to us or anyone else.</p></details>
-    <details class="faq"><summary>Why is the arrow wrong indoors or at the start?</summary><p>GPS accuracy drops indoors, near tall buildings and under trees, so distance and direction can jump. The compass sensor can also need calibration: move the phone in a figure-8 shape. Check the accuracy value before you trust the arrow.</p></details>
+    <details class="faq"><summary>Is my location sent anywhere?</summary><p>No. Your location, start point and trail stay in this browser on your device. There is no server, no account and no ad script. Location data is never sent to us or anyone else.</p></details>
+    <details class="faq"><summary>Why is the arrow wrong indoors or at the start?</summary><p>GPS accuracy drops indoors, near tall buildings and under trees, so distance and direction can jump. If the start point was saved with poor accuracy the arrow can be wrong even with a good fix now, so the app warns above 30 m. The compass sensor can also need calibration: move the phone in a figure-8 shape. If the device has no absolute compass heading or no magnetic declination, the app says so instead of showing a fake direction.</p></details>
     <details class="faq"><summary>Is this a replacement for a map or emergency service?</summary><p>No. This is a simple helper that points to the point where you pressed START. It has no map tiles, roads or trails. For serious navigation or emergencies use official maps and local emergency services.</p></details>
   </section>
 </main>
@@ -146,7 +147,6 @@
   <p><span data-brand>AIorSI</span> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="https://github.com/jjoljjol/back-to-start-compass">GitHub</a></p>
   <p class="hint">A simple helper, not a safety or navigation device. Location data stays on your device.</p>
 </footer>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9123074917105769" crossorigin="anonymous"></script>
-<script type="module" src="./app.js?v=0.2.0"></script>
+<script type="module" src="./app.js?v=0.2.1"></script>
 </body>
 </html>

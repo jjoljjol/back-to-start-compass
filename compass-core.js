@@ -7,6 +7,27 @@ export const STORAGE_KEY = 'back-to-start-compass:session';
 export const STORAGE_SETTINGS_KEY = 'back-to-start-compass:settings';
 export const SESSION_VERSION = 1;
 export const MAX_TRAIL_POINTS = 5000;
+/** Start-point accuracy gate in meters. A fix worse than this needs an explicit confirmation. */
+export const START_ACCURACY_GATE_M = 30;
+
+/** True when a GPS accuracy value (meters) is safe to save as the start point without a warning. */
+export function accuracyAcceptable(accuracy, gateM = START_ACCURACY_GATE_M) {
+  if (accuracy == null || accuracy === '') return false;
+  const m = Number(accuracy);
+  if (!Number.isFinite(m) || m < 0) return false;
+  return m <= gateM;
+}
+
+/**
+ * Decide whether to save a start point with this accuracy.
+ * Good accuracy saves directly. Bad or missing accuracy calls confirmFn(accuracy, gateM)
+ * and saves only when it returns true. confirmFn is injected for tests.
+ */
+export function shouldSaveStart(accuracy, confirmFn, gateM = START_ACCURACY_GATE_M) {
+  if (accuracyAcceptable(accuracy, gateM)) return true;
+  if (typeof confirmFn !== 'function') return false;
+  return Boolean(confirmFn(Number(accuracy), gateM));
+}
 
 export function isValidPoint(p) {
   if (!p || typeof p !== 'object') return false;
