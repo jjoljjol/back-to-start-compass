@@ -5,6 +5,8 @@ import {
   toRad, toDeg, normalizeDeg, haversineMeters, bearingDeg, headingDelta, arrowRotation,
   formatDistance, formatAccuracy, signalFromAccuracy, formatDuration, normalizeIntervalSec,
   chooseHeading, projectTrail, scaleBarMeters, drawMinimap,
+  parseOrientationHeading, isRelativeOrientation, normalizeDeclination,
+  magneticToTrue, trueToMagnetic, formatDeclination, resolveArrow,
 } from './geo-core.js';
 
 const close = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg || ''} got ${a}, want ${b}`);
@@ -129,6 +131,79 @@ test('chooseHeading prefers sensor, then GPS course while moving, else none', ()
   assert.deepEqual(chooseHeading({ gpsHeading: null, speed: 2 }), { heading: null, source: 'none' });
   assert.deepEqual(chooseHeading(), { heading: null, source: 'none' });
   assert.deepEqual(chooseHeading({ deviceHeading: NaN, gpsHeading: NaN }), { heading: null, source: 'none' });
+});
+
+test('parseOrientationHeading accepts only absolute readings; relative alpha is rejected', () => {
+  assert.equal(parseOrientationHeading(null), null);
+  assert.equal(parseOrientationHeading({ type: 'deviceorientation', alpha: 90, absolute: false }), null);
+  assert.equal(parseOrientationHeading({ type: 'deviceorientation', alpha: 90 }), null);
+  assert.equal(parseOrientationHeading({ type: 'deviceorientationabsolute', alpha: NaN }), null);
+  assert.equal(parseOrientationHeading({ webkitCompassHeading: -1 }), null);
+  assert.deepEqual(parseOrientationHeading({ webkitCompassHeading: 45.5 }), { heading: 45.5, absolute: true, source: 'webkitCompassHeading' });
+  assert.deepEqual(parseOrientationHeading({ type: 'deviceorientationabsolute', alpha: 90, absolute: true }), { heading: 270, absolute: true, source: 'alpha-absolute' });
+  assert.deepEqual(parseOrientationHeading({ type: 'deviceorientation', alpha: 0, absolute: true }), { heading: 0, absolute: true, source: 'alpha-absolute' });
+  // Relative readings are detected so the UI can explain why the sensor is not used.
+  assert.equal(isRelativeOrientation({ type: 'deviceorientation', alpha: 90 }), true);
+  assert.equal(isRelativeOrientation({ type: 'deviceorientation', alpha: 90, absolute: false }), true);
+  assert.equal(isRelativeOrientation({ type: 'deviceorientation', alpha: 90, absolute: true }), false);
+  assert.equal(isRelativeOrientation({ type: 'deviceorientationabsolute', alpha: 90 }), false);
+  assert.equal(isRelativeOrientation({ webkitCompassHeading: 10, alpha: 90 }), false);
+  assert.equal(isRelativeOrientation(null), false);
+});
+
+test('chooseHeading ignores a relative sensor heading and falls back to GPS or none', () => {
+  assert.deepEqual(chooseHeading({ deviceHeading: 123, deviceHeadingAbsolute: false, gpsHeading: 75, speed: 2 }), { heading: 75, source: 'gps' });
+  assert.deepEqual(chooseHeading({ deviceHeading: 123, deviceHeadingAbsolute: false }), { heading: null, source: 'none' });
+  assert.deepEqual(chooseHeading({ deviceHeading: 123, deviceHeadingAbsolute: true }), { heading: 123, source: 'sensor' });
+  assert.deepEqual(chooseHeading({ deviceHeading: 123 }), { heading: 123, source: 'sensor' });
+});
+
+test('declination conversion and resolveArrow keep true north and magnetic north explicit', () => {
+  assert.equal(normalizeDeclination(null), null);
+  assert.equal(normalizeDeclination(''), null);
+  assert.equal(normalizeDeclination('bad'), null);
+  assert.equal(normalizeDeclination(200), null);
+  assert.equal(normalizeDeclination(-181), null);
+  assert.equal(normalizeDeclination(-7.5), -7.5);
+  assert.equal(normalizeDeclination('8.5'), 8.5);
+  assert.equal(normalizeDeclination(0), 0);
+  // Declination is east positive: magnetic + east declination = true.
+  assert.equal(magneticToTrue(350, 15), 5);
+  assert.equal(magneticToTrue(10, -15), 355);
+  assert.equal(magneticToTrue(45, null), 45);
+  assert.equal(trueToMagnetic(5, 15), 350);
+  assert.equal(trueToMagnetic(355, -15), 10);
+  assert.equal(trueToMagnetic(45, null), 45);
+  assert.equal(formatDeclination(8.5), '+8.5° east');
+  assert.equal(formatDeclination(-7.2), '−7.2° west');
+  assert.equal(formatDeclination(null), '');
+  // Sensor heading is magnetic. With declination it is converted to true north before subtracting.
+  assert.deepEqual(
+    resolveArrow({ targetTrueDeg: 0, sensorHeadingMagneticDeg: 350, declinationDeg: 15 }),
+    { rotation: 355, source: 'sensor', headingTrueDeg: 5, declinationApplied: true },
+  );
+  // Without declination the result is flagged so the UI says "Declination not applied".
+  assert.deepEqual(
+    resolveArrow({ targetTrueDeg: 0, sensorHeadingMagneticDeg: 350, declinationDeg: null }),
+    { rotation: 10, source: 'sensor', headingTrueDeg: null, declinationApplied: false },
+  );
+  assert.deepEqual(
+    resolveArrow({ targetTrueDeg: 0, sensorHeadingMagneticDeg: 350 }),
+    { rotation: 10, source: 'sensor', headingTrueDeg: null, declinationApplied: false },
+  );
+  // A relative reading is never passed as sensorHeadingMagneticDeg; GPS (true north) takes over.
+  assert.deepEqual(
+    resolveArrow({ targetTrueDeg: 90, sensorHeadingMagneticDeg: null, gpsHeadingTrueDeg: 45, speed: 2 }),
+    { rotation: 45, source: 'gps', headingTrueDeg: 45, declinationApplied: true },
+  );
+  assert.deepEqual(
+    resolveArrow({ targetTrueDeg: 90, gpsHeadingTrueDeg: 45, speed: 0.1 }),
+    { rotation: 90, source: 'none', headingTrueDeg: null, declinationApplied: true },
+  );
+  assert.deepEqual(
+    resolveArrow({ targetTrueDeg: 135 }),
+    { rotation: 135, source: 'none', headingTrueDeg: null, declinationApplied: true },
+  );
 });
 
 test('normalizeIntervalSec only allows 1, 5 or 10 seconds', () => {

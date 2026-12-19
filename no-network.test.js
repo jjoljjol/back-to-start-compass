@@ -39,6 +39,8 @@ test('app.js uses geolocation, sensors, wake lock, battery and localStorage only
   assert.match(app, /deviceorientation/);
   assert.match(app, /requestPermission/);
   assert.match(app, /coords\.heading/);
+  assert.match(app, /parseOrientationHeading/);
+  assert.match(app, /shouldSaveStart/);
   assert.match(app, /navigator\.wakeLock/);
   assert.match(app, /request\('screen'\)/);
   assert.match(app, /getBattery/);
@@ -52,18 +54,16 @@ test('app.js uses geolocation, sensors, wake lock, battery and localStorage only
   assert.equal(/google|maps\.google|mapbox|leaflet|tile/i.test(app), false, 'no map tiles or third-party map SDK');
 });
 
-test('index.html: English only, no form, only AdSense is external, SEO tags and JSON-LD', () => {
+test('index.html: English only, no form, only the app script is external, SEO tags and JSON-LD', () => {
   const html = read('index.html');
   assert.match(html, /<html lang="en">/);
   assert.equal(/data-i18n|hreflang|lang="ko"|[\uac00-\ud7af]/.test(html), false, 'EN only: no Korean text or multi-language hooks');
   assert.equal(/<form\b/i.test(html), false);
   assert.equal(/action\s*=\s*["']https?:/i.test(html), false);
   const externalScripts = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(externalScripts.length, 2);
-  assert.ok(externalScripts.some((src) => src === 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9123074917105769'));
-  assert.ok(externalScripts.some((src) => src.startsWith('./app.js?v=')));
-  assert.equal(/<script[^>]+src="https?:\/\/(?!pagead2\.googlesyndication\.com)/.test(html), false);
-  assert.match(html, /name="google-adsense-account" content="ca-pub-9123074917105769"/);
+  assert.deepEqual(externalScripts, ['./app.js?v=0.2.1']);
+  assert.equal(/googlesyndication|adsbygoogle|google-adsense|ca-pub-/.test(html), false, 'AdSense script and meta must be removed');
+  assert.equal(/the site can show ads|may use Google AdSense/i.test(html), false, 'no ad wording that contradicts the page');
   assert.match(html, /<title>[^<]*AIorSI/);
   assert.match(html, /<meta name="description" content="[^"]{60,}"/);
   assert.match(html, /rel="canonical" href="https:\/\/jjoljjol\.github\.io\/back-to-start-compass\/"/);
@@ -87,7 +87,8 @@ test('UI exposes START, HUD, mini-map, interval, wake lock, constraints and priv
   const html = read('index.html');
   for (const id of [
     'start-btn', 'resume-btn', 'clear-btn', 'heading-permission-btn', 'hud', 'arrow', 'distance', 'accuracy',
-    'signal', 'signal-text', 'heading-source', 'battery-item', 'battery', 'wakelock', 'wake-note',
+    'signal', 'signal-text', 'heading-source', 'north-reference', 'declination-note', 'battery-item', 'battery',
+    'wakelock', 'wake-note',
     'interval-select', 'minimap', 'status', 'error-box', 'heading-fallback', 'trail-count', 'elapsed',
     'constraints', 'privacy-note',
   ]) {
@@ -118,27 +119,75 @@ test('ads are a hidden placeholder slot only (1 slot at the bottom, no live ad u
   assert.equal((html.match(/data-ad-slot=/g) || []).length, 1);
   assert.equal((html.match(/<aside class="ad-slot" hidden aria-hidden="true" data-ad-slot=/g) || []).length, 1);
   assert.equal(/data-ad-client|data-ad-slot="\d+"|adsbygoogle\.push/.test(html), false, 'no live ad units');
+  assert.equal(/googlesyndication|adsbygoogle|google-adsense/.test(html), false, 'no ad scripts or meta');
   const css = read('styles.css');
   assert.match(css, /\.ad-slot\{display:none\}/);
+  const privacy = read('privacy.html');
+  assert.match(privacy, /loads no advertising scripts and shows no ads/i);
+  assert.equal(/may use Google AdSense|googlesyndication|adsbygoogle/i.test(privacy), false, 'privacy text must match the no-ad behavior');
 });
 
-test('service worker caches the whole shell from its own origin', () => {
+test('service worker is network-first with an offline cache fallback and caches the whole shell', () => {
   const sw = read('sw.js');
-  assert.match(sw, /aiorsi-back-to-start-compass-v0\.2\.0/);
+  assert.match(sw, /aiorsi-back-to-start-compass-v0\.2\.1/);
   assert.match(sw, /req\.method !== 'GET'/);
   assert.match(sw, /new URL\(req\.url\)\.origin !== self\.location\.origin/);
   assert.equal(/XMLHttpRequest|sendBeacon|WebSocket/.test(sw), false);
   assert.match(sw, /caches\.keys\(\)/);
+  // Network-first: fetch() runs before caches.match(), and the cache is only the fallback.
+  assert.match(sw, /event\.respondWith\(\s*fetch\(req\)/);
+  assert.ok(sw.indexOf('fetch(req)') < sw.indexOf('caches.match(req)'), 'network must be tried before the cache');
+  assert.match(sw, /\.catch\(async \(\) => \{\s*const cached = await caches\.match\(req\)/);
+  assert.match(sw, /req\.mode === 'navigate'/);
+  assert.match(sw, /caches\.match\('\.\/index\.html'\)/);
+  assert.equal(/caches\.match\(req\)\.then\(\(hit\) => hit \|\| fetch\(req\)/.test(sw), false, 'must not be cache-first');
   for (const asset of [
-    './', './index.html', './styles.css?v=0.2.0', './app.js?v=0.2.0', './app-core.js',
-    './geo-core.js', './compass-core.js', './manifest.webmanifest', './icon.svg',
+    './', './index.html', './styles.css?v=0.2.1', './app.js?v=0.2.1', './app-core.js',
+    './geo-core.js', './compass-core.js', './i18n.js', './manifest.webmanifest', './icon.svg',
     './icon-192.png', './icon-512.png', './privacy.html', './terms.html',
   ]) {
     assert.ok(sw.includes(`'${asset}'`), `sw shell should include ${asset}`);
   }
   const html = read('index.html');
-  assert.match(html, /styles\.css\?v=0\.2\.0/);
-  assert.match(html, /app\.js\?v=0\.2\.0/);
+  assert.match(html, /styles\.css\?v=0\.2\.1/);
+  assert.match(html, /app\.js\?v=0\.2\.1/);
+  for (const page of ['privacy.html', 'terms.html']) {
+    assert.match(read(page), /styles\.css\?v=0\.2\.1/);
+  }
+});
+
+test('heading uses absolute sensor values only, shows north reference and declination state', () => {
+  const app = read('app.js');
+  assert.match(app, /parseOrientationHeading\(/);
+  assert.match(app, /isRelativeOrientation\(/);
+  assert.match(app, /resolveArrow\(/);
+  assert.match(app, /normalizeDeclination/);
+  assert.match(app, /sensorActive && headingAbsolute && deviceHeading != null \? deviceHeading : null/);
+  assert.equal(/deviceHeading:\s*sensorActive\s*\?/.test(app), false, 'relative sensor state must not feed chooseHeading/rotation');
+  assert.match(app, /direction sensor not reliable on this device/);
+  assert.match(app, /Declination not applied/);
+  assert.match(app, /North reference: true north/);
+  assert.match(app, /North reference: magnetic north/);
+  assert.match(app, /coords\.declination|readDeclination\(c\)/);
+  const html = read('index.html');
+  assert.match(html, /id="north-reference"/);
+  assert.match(html, /id="declination-note"/);
+  assert.match(html, /Declination not applied/);
+  assert.match(html, /absolute compass heading|absolute heading/i);
+});
+
+test('Clear asks for confirmation with i18n keys and bad start accuracy needs confirmation', () => {
+  const app = read('app.js');
+  assert.match(app, /\$\('clear-btn'\)\.addEventListener\('click', \(\) => \{\s*if \(!window\.confirm\(t\('clear\.confirm', uiLang\)\)\) return;\s*clearAll\(\);\s*\}\);/);
+  assert.match(app, /shouldSaveStart\(/);
+  assert.match(app, /t\('start\.accuracyConfirm', uiLang/);
+  assert.match(app, /window\.confirm\(/);
+  assert.match(app, /detectLang\(/);
+  const i18n = read('i18n.js');
+  assert.match(i18n, /clear\.confirm/);
+  assert.match(i18n, /start\.accuracyConfirm/);
+  assert.match(i18n, /ko:/);
+  assert.match(read('compass-core.js'), /START_ACCURACY_GATE_M = 30/);
 });
 
 test('source contains no real name, personal email, phone number or remote fonts', () => {
@@ -182,6 +231,7 @@ test('PWA manifest, privacy, terms, sitemap, robots and README are consistent', 
   assert.match(privacy, /location/i);
   assert.match(privacy, /never (sent|uploaded|leaves)|not sent|is not transmitted/i);
   assert.match(privacy, /localStorage/i);
+  assert.equal(/may use Google AdSense|googlesyndication|adsbygoogle/i.test(privacy), false, 'privacy must not promise ads that do not exist');
   assert.match(read('terms.html'), /not (a )?(navigation|safety|emergency)|safety/i);
   const readme = read('README.md');
   assert.equal(/Phase 0|Phase 2|App features are built in/.test(readme), false, 'README must not claim the app is still a scaffold');
@@ -190,5 +240,7 @@ test('PWA manifest, privacy, terms, sitemap, robots and README are consistent', 
   assert.equal(pkg.name, 'back-to-start-compass');
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.scripts.test, 'node --test');
-  assert.ok(pkg.version.startsWith('0.2.'));
+  assert.equal(pkg.version, '0.2.1');
+  assert.match(read('sw.js'), /v0\.2\.1/);
+  assert.equal(/0\.2\.0/.test(read('index.html') + read('sw.js') + read('package.json') + read('privacy.html') + read('terms.html')), false, 'version references must all be 0.2.1');
 });

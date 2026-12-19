@@ -112,13 +112,41 @@ export function normalizeIntervalSec(value) {
 }
 
 /**
+ * Parse a device orientation event into an absolute compass heading.
+ * Only absolute readings are accepted:
+ *   - iOS webkitCompassHeading (absolute compass heading, 0..360)
+ *   - alpha on deviceorientationabsolute / absolute === true
+ * A relative alpha reading (no absolute flag) returns null. It must never be used
+ * as an absolute direction, because it drifts with how the session started.
+ */
+export function parseOrientationHeading(ev) {
+  if (!ev || typeof ev !== 'object') return null;
+  const w = ev.webkitCompassHeading;
+  if (typeof w === 'number' && Number.isFinite(w) && w >= 0 && w <= 360) {
+    return { heading: normalizeDeg(w), absolute: true, source: 'webkitCompassHeading' };
+  }
+  const isAbsolute = ev.type === 'deviceorientationabsolute' || ev.absolute === true;
+  if (!isAbsolute) return null;
+  if (ev.alpha == null || !Number.isFinite(Number(ev.alpha))) return null;
+  return { heading: normalizeDeg(360 - Number(ev.alpha)), absolute: true, source: 'alpha-absolute' };
+}
+
+/** True when an orientation event carries alpha but no absolute flag (relative only). */
+export function isRelativeOrientation(ev) {
+  if (!ev || typeof ev !== 'object') return false;
+  if (typeof ev.webkitCompassHeading === 'number' && Number.isFinite(ev.webkitCompassHeading)) return false;
+  const isAbsolute = ev.type === 'deviceorientationabsolute' || ev.absolute === true;
+  return !isAbsolute && ev.alpha != null && Number.isFinite(Number(ev.alpha));
+}
+
+/**
  * Pick the heading to show.
- * 1) Device orientation sensor (absolute heading, degrees clockwise from north).
- * 2) GPS course over ground when moving fast enough (walking or faster).
+ * 1) Device orientation sensor, only when the reading is absolute (deviceHeadingAbsolute !== false).
+ * 2) GPS course over ground (true north) when moving fast enough (walking or faster).
  * 3) None -> caller shows a fallback message.
  */
-export function chooseHeading({ deviceHeading = null, gpsHeading = null, speed = null } = {}) {
-  if (deviceHeading != null && Number.isFinite(Number(deviceHeading))) {
+export function chooseHeading({ deviceHeading = null, deviceHeadingAbsolute = true, gpsHeading = null, speed = null } = {}) {
+  if (deviceHeadingAbsolute !== false && deviceHeading != null && Number.isFinite(Number(deviceHeading))) {
     return { heading: normalizeDeg(deviceHeading), source: 'sensor' };
   }
   const g = gpsHeading == null ? NaN : Number(gpsHeading);
@@ -126,6 +154,66 @@ export function chooseHeading({ deviceHeading = null, gpsHeading = null, speed =
   const moving = v == null || !Number.isFinite(v) ? gpsHeading != null : v >= MIN_HEADING_SPEED_MPS;
   if (Number.isFinite(g) && moving) return { heading: normalizeDeg(g), source: 'gps' };
   return { heading: null, source: 'none' };
+}
+
+/** Clean a magnetic declination in degrees (east positive). Returns null when unusable. */
+export function normalizeDeclination(value) {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < -180 || n > 180) return null;
+  return n;
+}
+
+/** Magnetic heading -> true heading (declination east positive). No-op when declination is unknown. */
+export function magneticToTrue(deg, declinationDeg) {
+  const d = normalizeDeclination(declinationDeg);
+  if (d == null) return normalizeDeg(deg);
+  return normalizeDeg(Number(deg) + d);
+}
+
+/** True heading -> magnetic heading (declination east positive). No-op when declination is unknown. */
+export function trueToMagnetic(deg, declinationDeg) {
+  const d = normalizeDeclination(declinationDeg);
+  if (d == null) return normalizeDeg(deg);
+  return normalizeDeg(Number(deg) - d);
+}
+
+/** Format declination for display, e.g. "+8.5° east" or "-7.2° west". */
+export function formatDeclination(declinationDeg) {
+  const d = normalizeDeclination(declinationDeg);
+  if (d == null) return '';
+  const abs = Math.abs(d).toFixed(1);
+  const dir = d >= 0 ? 'east' : 'west';
+  return `${d >= 0 ? '+' : '−'}${abs}° ${dir}`;
+}
+
+/**
+ * Resolve the arrow rotation with an explicit north reference.
+ * - GPS bearing (target) is true north.
+ * - The compass sensor heading is magnetic north. When declination is known it is converted
+ *   to true north before subtracting. When declination is unknown the result is flagged
+ *   declinationApplied:false so the UI can say "Declination not applied".
+ * - A relative sensor heading is never accepted here.
+ */
+export function resolveArrow({ targetTrueDeg, sensorHeadingMagneticDeg = null, gpsHeadingTrueDeg = null, speed = null, declinationDeg = null } = {}) {
+  const decl = normalizeDeclination(declinationDeg);
+  const sensor = sensorHeadingMagneticDeg != null && Number.isFinite(Number(sensorHeadingMagneticDeg))
+    ? Number(sensorHeadingMagneticDeg)
+    : null;
+  if (sensor != null) {
+    const corrected = decl != null ? magneticToTrue(sensor, decl) : null;
+    const rotation = corrected != null
+      ? arrowRotation(targetTrueDeg, corrected)
+      : arrowRotation(targetTrueDeg, sensor);
+    return { rotation, source: 'sensor', headingTrueDeg: corrected, declinationApplied: decl != null };
+  }
+  const g = gpsHeadingTrueDeg == null ? NaN : Number(gpsHeadingTrueDeg);
+  const v = speed == null ? null : Number(speed);
+  const moving = v == null || !Number.isFinite(v) ? gpsHeadingTrueDeg != null : v >= MIN_HEADING_SPEED_MPS;
+  if (Number.isFinite(g) && moving) {
+    return { rotation: arrowRotation(targetTrueDeg, normalizeDeg(g)), source: 'gps', headingTrueDeg: normalizeDeg(g), declinationApplied: true };
+  }
+  return { rotation: arrowRotation(targetTrueDeg, null), source: 'none', headingTrueDeg: null, declinationApplied: true };
 }
 
 /**

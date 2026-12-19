@@ -1,12 +1,15 @@
 import { BRAND, formatPageTitle } from './app-core.js';
 import {
-  normalizeDeg, formatDistance, formatAccuracy, signalFromAccuracy, formatDuration,
-  normalizeIntervalSec, chooseHeading, arrowRotation, projectTrail, drawMinimap,
+  formatDistance, formatAccuracy, signalFromAccuracy, formatDuration,
+  normalizeIntervalSec, parseOrientationHeading, isRelativeOrientation,
+  normalizeDeclination, formatDeclination, resolveArrow, projectTrail, drawMinimap,
 } from './geo-core.js';
 import {
   STORAGE_KEY, STORAGE_SETTINGS_KEY, createSession, appendPoint, sessionStats,
   shouldAcceptUpdate, loadStoredSession, saveStoredSession, clearStoredSession,
+  shouldSaveStart,
 } from './compass-core.js';
+import { detectLang, t } from './i18n.js';
 
 // Session data is stored in localStorage under "back-to-start-compass:session" (STORAGE_KEY).
 // Nothing here uses the network: no fetch, no XHR, no beacons. Location stays on the device.
@@ -31,8 +34,11 @@ let deviceHeading = null;
 let headingAbsolute = false;
 let sensorActive = false;
 let sensorAttached = false;
+let relativeSensorOnly = false;
 let headingPermissionNeeded = false;
 let hudFrame = false;
+let declinationDeg = null;
+let uiLang = 'en';
 
 let wakeLock = null;
 let wakeSupported = false;
@@ -156,20 +162,26 @@ async function setupBattery() {
 /* ---------- heading sensor ---------- */
 
 function onOrientation(ev) {
-  let heading = null;
-  let absolute = false;
-  if (typeof ev.webkitCompassHeading === 'number' && Number.isFinite(ev.webkitCompassHeading) && ev.webkitCompassHeading >= 0) {
-    heading = ev.webkitCompassHeading;
-    absolute = true;
-  } else if (ev.alpha != null && Number.isFinite(ev.alpha)) {
-    heading = normalizeDeg(360 - ev.alpha);
-    absolute = ev.type === 'deviceorientationabsolute' || ev.absolute === true;
+  const parsed = parseOrientationHeading(ev);
+  if (!parsed) {
+    // Relative alpha readings are not absolute directions. Never use them as a heading.
+    if (isRelativeOrientation(ev)) {
+      relativeSensorOnly = true;
+      scheduleHud();
+    }
+    return;
   }
-  if (heading === null) return;
-  deviceHeading = normalizeDeg(heading);
-  headingAbsolute = absolute;
+  deviceHeading = parsed.heading;
+  headingAbsolute = true;
   sensorActive = true;
+  relativeSensorOnly = false;
   scheduleHud();
+}
+
+/** Magnetic declination from the GPS fix when the device/browser provides it; else null. */
+function readDeclination(coords) {
+  const d = coords ? normalizeDeclination(coords.declination) : null;
+  return d == null ? declinationDeg : d;
 }
 
 function attachOrientation() {
@@ -243,32 +255,56 @@ function renderHud() {
   sigEl.className = `signal ${sig}`;
   $('signal-text').textContent = SIGNAL_TEXT[sig] || 'GPS: —';
 
-  const chosen = chooseHeading({
-    deviceHeading: sensorActive ? deviceHeading : null,
-    gpsHeading: lastPosHeading,
+  // Only an absolute sensor heading is accepted. Sensor north is magnetic; GPS bearing is true north.
+  const sensorHeading = sensorActive && headingAbsolute && deviceHeading != null ? deviceHeading : null;
+  const resolved = resolveArrow({
+    targetTrueDeg: stats.bearingDeg,
+    sensorHeadingMagneticDeg: sensorHeading,
+    gpsHeadingTrueDeg: lastPosHeading,
     speed: lastSpeed,
+    declinationDeg,
   });
-  let rotation = 0;
-  if (Number.isFinite(stats.bearingDeg)) rotation = arrowRotation(stats.bearingDeg, chosen.heading);
+  const rotation = Number.isFinite(stats.bearingDeg) ? resolved.rotation : 0;
   const arrow = $('arrow');
   arrow.style.transform = `rotate(${rotation.toFixed(1)}deg)`;
   arrow.setAttribute('aria-label', Number.isFinite(stats.bearingDeg)
-    ? `Arrow pointing to your start point, turn ${Math.round(arrowRotation(stats.bearingDeg, chosen.heading))} degrees clockwise from the top`
+    ? `Arrow pointing to your start point, turn ${Math.round(resolved.rotation)} degrees clockwise from the top`
     : 'Arrow pointing to your start point');
 
-  if (chosen.source === 'sensor') {
-    $('heading-source').textContent = headingAbsolute
-      ? 'Heading: compass sensor (true north)'
-      : 'Heading: compass sensor (relative — move the phone in a figure-8 to calibrate)';
-    $('heading-fallback').hidden = true;
-  } else if (chosen.source === 'gps') {
-    $('heading-source').textContent = 'Heading: GPS direction of travel';
-    $('heading-fallback').hidden = true;
+  const sourceEl = $('heading-source');
+  const northEl = $('north-reference');
+  const declEl = $('declination-note');
+  const fallbackEl = $('heading-fallback');
+  const declText = formatDeclination(declinationDeg);
+  if (resolved.source === 'sensor') {
+    if (resolved.declinationApplied) {
+      sourceEl.textContent = 'Heading: compass sensor (absolute heading) · North reference: true north';
+      northEl.textContent = `North reference: true north (magnetic declination ${declText} applied to the compass sensor).`;
+      declEl.hidden = true;
+    } else {
+      sourceEl.textContent = 'Heading: compass sensor (absolute heading, magnetic north) · North reference: magnetic north';
+      northEl.textContent = 'North reference: magnetic north from the compass sensor (declination not applied).';
+      declEl.textContent = 'Declination not applied: this device did not provide magnetic declination, so the compass sensor shows magnetic north while the start bearing uses true north. The arrow can be off by the local declination.';
+      declEl.hidden = false;
+    }
+    fallbackEl.hidden = true;
+  } else if (resolved.source === 'gps') {
+    sourceEl.textContent = 'Heading: GPS direction of travel · North reference: true north';
+    northEl.textContent = 'North reference: true north (GPS direction of travel).';
+    declEl.hidden = true;
+    fallbackEl.hidden = true;
   } else {
-    $('heading-source').textContent = headingPermissionNeeded
-      ? 'Heading: no compass yet — tap “Allow compass (motion) access”.'
-      : 'Heading: no compass reading yet — the arrow uses true north (north is up).';
-    $('heading-fallback').hidden = false;
+    sourceEl.textContent = headingPermissionNeeded
+      ? 'Heading: no compass yet — tap “Allow compass (motion) access”. Direction sensor is not reliable until an absolute heading is available.'
+      : 'Heading: direction sensor not reliable on this device (no absolute heading) — no sensor heading is used.';
+    northEl.textContent = 'North reference: true north (north is up).';
+    if (relativeSensorOnly) {
+      declEl.textContent = 'This device gave only a relative orientation reading (alpha without an absolute flag). Relative readings are not used because they cannot give a reliable absolute direction. Walk faster than a slow stroll for a GPS direction of travel.';
+      declEl.hidden = false;
+    } else {
+      declEl.hidden = true;
+    }
+    fallbackEl.hidden = false;
   }
 
   const pts = session.trail.length;
@@ -335,6 +371,7 @@ function onPosition(pos) {
   lastAcceptedMs = now;
   lastFixAt = now;
   const c = pos.coords;
+  declinationDeg = readDeclination(c);
   if (pos.coords.heading != null && Number.isFinite(pos.coords.heading)) lastPosHeading = pos.coords.heading;
   lastSpeed = pos.coords.speed != null && Number.isFinite(pos.coords.speed) ? pos.coords.speed : null;
   const point = {
@@ -402,6 +439,18 @@ async function beginNewStart() {
     (pos) => {
       $('start-btn').disabled = false;
       const c = pos.coords;
+      declinationDeg = readDeclination(c);
+      const accuracyM = c.accuracy == null || !Number.isFinite(Number(c.accuracy)) ? NaN : Number(c.accuracy);
+      const allowSave = shouldSaveStart(accuracyM, (acc, gate) => window.confirm(
+        t('start.accuracyConfirm', uiLang, {
+          accuracy: Number.isFinite(acc) ? Math.round(acc) : '?',
+          gate,
+        }),
+      ));
+      if (!allowSave) {
+        setStatus('Start point not saved because GPS accuracy was worse than the limit. Wait for a better fix and tap START again.');
+        return;
+      }
       const now = Date.now();
       const startPoint = {
         lat: c.latitude,
@@ -458,7 +507,10 @@ function clearAll() {
 
 $('start-btn').addEventListener('click', () => { beginNewStart(); });
 $('resume-btn').addEventListener('click', () => { startWatch(); });
-$('clear-btn').addEventListener('click', () => { clearAll(); });
+$('clear-btn').addEventListener('click', () => {
+  if (!window.confirm(t('clear.confirm', uiLang))) return;
+  clearAll();
+});
 $('heading-permission-btn').addEventListener('click', () => { askHeadingPermission(); });
 
 $('interval-select').addEventListener('change', (ev) => {
@@ -485,6 +537,7 @@ window.addEventListener('pagehide', () => { stopWatch(); });
 /* ---------- start ---------- */
 
 function init() {
+  uiLang = detectLang(typeof navigator !== 'undefined' ? navigator.language : 'en');
   document.title = formatPageTitle(document.body.dataset.appTitle || document.title);
   for (const el of document.querySelectorAll('[data-brand]')) el.textContent = BRAND;
 
