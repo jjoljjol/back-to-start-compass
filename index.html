@@ -3,43 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Back to Start Compass · AIorSI</title>
-<meta name="description" content="Offline compass that always points back to your starting point.">
+<title>Back to Start Compass — Find Your Way Back to the Start · AIorSI</title>
+<meta name="description" content="Save your starting GPS point with one tap and follow an offline arrow, distance and mini-map back to it from anywhere. Works offline, no account, and your location never leaves your device.">
+<meta name="keywords" content="back to start, find way back to start, return compass, backtrack GPS, offline compass, hiking return, walking back to start">
 <link rel="canonical" href="https://jjoljjol.github.io/back-to-start-compass/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Back to Start Compass · AIorSI">
-<meta property="og:description" content="Offline compass that always points back to your starting point.">
+<meta property="og:title" content="Back to Start Compass — Find Your Way Back to the Start · AIorSI">
+<meta property="og:description" content="One-tap start point, an arrow back to it, distance, accuracy and a trail mini-map that works offline. Location data stays on your device.">
 <meta property="og:url" content="https://jjoljjol.github.io/back-to-start-compass/">
 <meta property="og:site_name" content="AIorSI">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
 <meta name="google-adsense-account" content="ca-pub-9123074917105769">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Back to Start Compass", "url": "https://jjoljjol.github.io/back-to-start-compass/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": "en", "description": "Offline compass that always points back to your starting point.", "author": {"@type": "Organization", "name": "AIorSI"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Back to Start Compass","url":"https://jjoljjol.github.io/back-to-start-compass/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["en"],"description":"Save your starting GPS point with one tap and follow an offline arrow, distance and mini-map back to it from anywhere.","author":{"@type":"Organization","name":"AIorSI"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["One-tap START saves a high-accuracy start point","Rotating arrow from device heading and start bearing","Haversine distance in meters and kilometers","Accuracy, GPS signal color, battery level and Wake Lock","Tile-free trail mini-map with start, current position, north arrow and scale bar","GPS update interval 1, 5 or 10 seconds to save battery","Start point and trail saved only in localStorage, with one-tap clear","Works offline as an installed PWA"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. After the first visit the app is cached, and your start point and trail are saved on the device. Location and compass still need GPS and sensors, which work without mobile data."}},{"@type":"Question","name":"Does the GPS keep tracking when my screen turns off?","acceptedAnswer":{"@type":"Answer","text":"Usually no. Mobile browsers pause GPS when the screen turns off or the page goes to the background, and iPhone browsers cannot track in the background at all. Keep the page open and the screen on. Wake Lock can help keep the screen on where the browser supports it."}},{"@type":"Question","name":"Is my location sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Your location, start point and trail stay in this browser on your device. There is no server and no account. The site can show ads, but location data is never sent to us or anyone else."}},{"@type":"Question","name":"Why is the arrow wrong indoors or at the start?","acceptedAnswer":{"@type":"Answer","text":"GPS accuracy drops indoors, near tall buildings and under trees, so distance and direction can jump. The compass sensor can also need calibration: move the phone in a figure-8 shape. Check the accuracy value before you trust the arrow."}},{"@type":"Question","name":"Is this a replacement for a map or emergency service?","acceptedAnswer":{"@type":"Answer","text":"No. This is a simple helper that points to the point where you pressed START. It has no map tiles, roads or trails. For serious navigation or emergencies use official maps and local emergency services."}}]},{"@type":"HowTo","name":"Find your way back to your starting point","totalTime":"PT1M","tool":[{"@type":"HowToTool","name":"Phone with GPS and a modern browser"}],"step":[{"@type":"HowToStep","name":"Tap START at your starting point","text":"Stand still outdoors, open the page over HTTPS and allow location. The app saves a high-accuracy start point."},{"@type":"HowToStep","name":"Walk and keep the page open","text":"Keep the screen on while you walk. Choose a GPS update interval of 1, 5 or 10 seconds to save battery."},{"@type":"HowToStep","name":"Follow the arrow and the distance","text":"The big arrow turns toward your start point using the compass heading. The number shows the distance back."},{"@type":"HowToStep","name":"Return and clear","text":"When the distance reaches a few meters, you are back. Tap Clear to remove the saved start point and trail from this device."}]}]}
+</script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=0.2.0">
 </head>
 <body data-app-title="Back to Start Compass">
-<header class="site-header"><a class="brand" href="./"><span data-brand>AIorSI</span></a></header>
-<main class="wrap">
-<p class="badge">Phase 0 · Scaffold</p>
-<h1>Back to Start Compass</h1>
-<p class="lead">Save your starting GPS point with one tap and follow an offline arrow, distance, and mini-map back to it from anywhere.</p>
-<section class="card" aria-labelledby="about-title">
-<h2 id="about-title">About</h2>
-<p>This static web app is built by <span data-brand>AIorSI</span>. It runs only in your browser with no server, and your inputs and files are never sent to a server.</p>
-</section>
-<section class="card" aria-labelledby="next-title">
-<h2 id="next-title">Coming next</h2>
-<p>The common scaffold is ready. App features are built in the next phase.</p>
-<p><a class="btn" href="https://github.com/jjoljjol/back-to-start-compass">View repository</a></p>
-</section>
-<aside class="ad-slot" hidden aria-hidden="true" data-ad-slot="below-summary"></aside>
-<aside class="ad-slot" hidden aria-hidden="true" data-ad-slot="below-content"></aside>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="./"><span data-brand>AIorSI</span> <span class="brand-app">Back to Start Compass</span></a>
+</header>
+
+<main class="wrap" id="main">
+  <section class="hero">
+    <h1>Find your way back to where you started</h1>
+    <p class="lead">Tap START to save your starting point. An arrow, the distance and a simple trail map then point back to it, even without mobile data. No map tiles, no account.</p>
+  </section>
+
+  <p id="error-box" class="error-box" role="alert" hidden></p>
+
+  <section id="controls" class="card" aria-labelledby="controls-title">
+    <h2 id="controls-title" class="sr-only">Controls</h2>
+    <div class="row actions">
+      <button type="button" id="start-btn" class="btn primary big">START — save my start point</button>
+      <button type="button" id="resume-btn" class="btn primary big" hidden>Resume tracking</button>
+      <button type="button" id="clear-btn" class="btn ghost" hidden>Clear start point</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Tap START where you are now. Allow location when the browser asks.</p>
+
+    <div class="settings-row">
+      <label for="interval-select">GPS update interval</label>
+      <select id="interval-select">
+        <option value="1">Every 1 second (most accurate, most battery)</option>
+        <option value="5" selected>Every 5 seconds (balanced)</option>
+        <option value="10">Every 10 seconds (battery saver)</option>
+      </select>
+    </div>
+
+    <div class="row sensor-row">
+      <button type="button" id="heading-permission-btn" class="btn" hidden>Allow compass (motion) access</button>
+    </div>
+    <p class="hint">iPad and iPhone need the compass permission button once. On other phones the compass starts by itself.</p>
+  </section>
+
+  <section id="hud" class="card hud" aria-labelledby="hud-title" hidden>
+    <h2 id="hud-title" class="sr-only">Back to start guide</h2>
+    <div class="hud-main">
+      <div class="arrow-wrap">
+        <svg id="arrow" class="arrow" viewBox="0 0 100 100" role="img" aria-label="Arrow pointing to your start point">
+          <circle cx="50" cy="50" r="48" class="arrow-dial"/>
+          <path d="M50 6 L84 92 L50 72 L16 92 Z" class="arrow-shape"/>
+        </svg>
+        <span class="arrow-caption">Start is this way</span>
+      </div>
+      <div class="hud-numbers">
+        <p class="label">Distance to start</p>
+        <p id="distance" class="distance">—</p>
+        <p class="label">GPS accuracy</p>
+        <p id="accuracy" class="big-value">—</p>
+        <p id="signal" class="signal unknown"><span class="dot" aria-hidden="true"></span> <span id="signal-text">GPS: —</span></p>
+        <p id="heading-source" class="hint">Heading: —</p>
+      </div>
+    </div>
+
+    <p id="heading-fallback" class="fyi" hidden>
+      No compass heading right now. The arrow and map use true north (north is up). For turn-by-turn direction, use your phone's default maps app. Walking faster than a slow stroll also gives a GPS heading.
+    </p>
+
+    <dl class="stats">
+      <div><dt>Trail</dt><dd id="trail-count">1 point</dd></div>
+      <div><dt>Elapsed</dt><dd id="elapsed">00:00</dd></div>
+      <div><dt>Last fix</dt><dd id="last-fix">—</dd></div>
+      <div id="battery-item" hidden><dt>Battery</dt><dd id="battery">—</dd></div>
+      <div><dt>Screen</dt><dd id="wakelock">—</dd></div>
+    </dl>
+    <p id="wake-note" class="hint">Wake Lock keeps the screen on where the browser supports it. The browser releases it when you switch apps.</p>
+
+    <h3>Trail mini-map (not a road map)</h3>
+    <canvas id="minimap" class="minimap" width="320" height="240" aria-label="Mini-map of your trail with your start point and current position"></canvas>
+    <p class="hint">Green S = start point, blue dot = you now, north is up, the bar shows the scale. Lines are your path, not roads.</p>
+  </section>
+
+  <section class="card limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">Important limits — read before you rely on it</h2>
+    <ul class="constraints" id="constraints">
+      <li><strong>Screen off or background stops GPS.</strong> Mobile browsers pause location updates when the screen turns off or you switch apps. iPhone and iPad browsers (iOS) cannot track location in the background at all. Keep this page open and the screen on, and do not lock the phone.</li>
+      <li><strong>Battery use.</strong> GPS, the compass sensor and the screen use a lot of battery. Choose 1, 5 or 10 seconds for the GPS update interval. A longer interval saves battery but shows fewer trail points.</li>
+      <li><strong>HTTPS and permission are required.</strong> The page must be opened over HTTPS, and you must allow location access. Without permission the app cannot read your position.</li>
+      <li><strong>Indoors and in cities the accuracy drops.</strong> Accuracy is shown as ± meters. Inside buildings, in tunnels, under trees or between tall buildings the signal can be weak or jump. Move to open sky and wait for a better fix.</li>
+      <li><strong>The compass needs calibration.</strong> A phone compass can drift, and it can be relative rather than true north. Move the phone in a figure-8 shape to calibrate. The arrow shows which way to turn, not a route: it does not know walls, rivers or roads.</li>
+      <li><strong>Not a safety or navigation device.</strong> This is a simple helper for the point where you pressed START. For hiking, wilderness, water or emergencies use official maps, a paper map and compass, and local emergency services.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">Your location stays on your device</h2>
+    <p id="privacy-note">Your start point and trail are saved only in this browser's local storage, so you can close the page and come back. Location data is never sent off your device: 0 bytes leave the phone. No account, no server, no tracking. Tap “Clear start point” to delete the saved data at any time.</p>
+  </section>
+
+  <aside class="ad-slot" hidden aria-hidden="true" data-ad-slot="below-content"></aside>
+
+  <section class="info" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <div class="info-grid">
+      <article class="card">
+        <h3>1. START saves one high-accuracy point</h3>
+        <p>Tap START where you are. The app asks GPS for one precise fix, stores it as your start point, then follows your position.</p>
+      </article>
+      <article class="card">
+        <h3>2. The arrow shows the turn</h3>
+        <p>The app compares the compass heading with the direction to your start point. The arrow turns by the difference, so turning your phone turns the arrow the same way.</p>
+      </article>
+      <article class="card">
+        <h3>3. Distance uses the haversine formula</h3>
+        <p>The distance is the straight line between you and the start point, in meters or kilometers. It is not the length of the walk back.</p>
+      </article>
+    </div>
+    <details class="faq"><summary>Does it work offline?</summary><p>Yes. After the first visit the app is cached, and your start point and trail are saved on the device. Location and compass still need GPS and sensors, which work without mobile data.</p></details>
+    <details class="faq"><summary>Does the GPS keep tracking when my screen turns off?</summary><p>Usually no. Mobile browsers pause GPS when the screen turns off or the page goes to the background, and iPhone browsers cannot track in the background at all. Keep the page open and the screen on. Wake Lock can help keep the screen on where the browser supports it.</p></details>
+    <details class="faq"><summary>Is my location sent anywhere?</summary><p>No. Your location, start point and trail stay in this browser on your device. There is no server and no account. The site can show ads, but location data is never sent to us or anyone else.</p></details>
+    <details class="faq"><summary>Why is the arrow wrong indoors or at the start?</summary><p>GPS accuracy drops indoors, near tall buildings and under trees, so distance and direction can jump. The compass sensor can also need calibration: move the phone in a figure-8 shape. Check the accuracy value before you trust the arrow.</p></details>
+    <details class="faq"><summary>Is this a replacement for a map or emergency service?</summary><p>No. This is a simple helper that points to the point where you pressed START. It has no map tiles, roads or trails. For serious navigation or emergencies use official maps and local emergency services.</p></details>
+  </section>
 </main>
+
 <footer class="site-footer">
-<p><span data-brand>AIorSI</span> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="https://github.com/jjoljjol/back-to-start-compass">GitHub</a></p>
+  <p><span data-brand>AIorSI</span> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="https://github.com/jjoljjol/back-to-start-compass">GitHub</a></p>
+  <p class="hint">A simple helper, not a safety or navigation device. Location data stays on your device.</p>
 </footer>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9123074917105769" crossorigin="anonymous"></script>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=0.2.0"></script>
 </body>
 </html>
