@@ -10,10 +10,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.aiorsi.backtostart.core.geo.DEFAULT_INTERVAL_SEC
 import com.aiorsi.backtostart.core.geo.Session
+import com.aiorsi.backtostart.core.geo.SessionBackend
 import com.aiorsi.backtostart.core.geo.normalizeIntervalSec
 import com.aiorsi.backtostart.core.geo.parseSession
 import com.aiorsi.backtostart.core.geo.serializeSession
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.sessionDataStore by preferencesDataStore(name = "back_to_start_compass")
@@ -22,7 +24,7 @@ data class AppSettings(
     val intervalSec: Int = DEFAULT_INTERVAL_SEC,
 )
 
-class SessionStore(private val context: Context) {
+class SessionStore(private val context: Context) : SessionBackend {
 
     private val dataStore = context.sessionDataStore
 
@@ -34,15 +36,19 @@ class SessionStore(private val context: Context) {
         AppSettings(intervalSec = normalizeIntervalSec(prefs[INTERVAL_SEC]))
     }
 
+    override suspend fun loadSession(): Session? = session.first()
+
+    override suspend fun loadIntervalSec(): Int = settings.first().intervalSec
+
     /** Save a session locally. Returns false when the session is unusable. */
-    suspend fun saveSession(session: Session): Boolean {
+    override suspend fun saveSession(session: Session): Boolean {
         val text = serializeSession(session)
         if (text.isEmpty()) return false
         dataStore.edit { prefs -> prefs[SESSION_TEXT] = text }
         return true
     }
 
-    suspend fun clearSession() {
+    override suspend fun clearSession() {
         dataStore.edit { prefs -> prefs.remove(SESSION_TEXT) }
     }
 
