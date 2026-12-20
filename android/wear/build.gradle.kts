@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace = "com.aiorsi.backtostart.wear"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.aiorsi.backtostart.wear"
         minSdk = 30
-        targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-native"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "0.1.1-native"
     }
 
     buildTypes {

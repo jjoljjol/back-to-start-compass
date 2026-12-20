@@ -25,7 +25,7 @@ Versions are pinned to stable releases verified on Google Maven, Maven Central a
 | Gradle | 8.9 |
 | Kotlin | 2.1.0 (with Compose compiler plugin 2.1.0) |
 | Compose BOM | 2024.12.01 |
-| compileSdk / targetSdk | 35 |
+| compileSdk / targetSdk | 36 |
 | minSdk | 26 (phone), 30 (wear) |
 | Java | 17 |
 | DataStore Preferences | 1.1.1 |
@@ -39,7 +39,7 @@ All versions are declared in `gradle/libs.versions.toml`.
 
 ## Build and test
 
-Open the `android/` folder in Android Studio (JDK 17, Android SDK Platform 35), or use the CLI:
+Open the `android/` folder in Android Studio (JDK 17, Android SDK Platform 36), or use the CLI:
 
 ```bash
 cd android
@@ -48,7 +48,7 @@ cd android
 # --configure-on-demand skips the Android modules, so CI needs no Android SDK.
 ./gradlew :core:geo:test --configure-on-demand
 
-# Debug builds (needs Android SDK Platform 35)
+# Debug builds (needs Android SDK Platform 36)
 ./gradlew :app:assembleDebug
 ./gradlew :wear:assembleDebug
 ```
