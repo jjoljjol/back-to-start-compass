@@ -114,7 +114,7 @@ private fun CompassScreen(vm: CompassViewModel) {
         declinationDeg = fix?.declinationDeg,
     )
     val signal = signalFromAccuracy(current?.accuracy)
-    val declText = formatDeclination(fix?.declinationDeg).ifEmpty { Strings.t("declination.unavailable", lang) }
+    val declText = formatDeclination(fix?.declinationDeg, lang).ifEmpty { Strings.t("declination.unavailable", lang) }
     val northText = when {
         arrow.source == HeadingSource.SENSOR && !arrow.declinationApplied -> Strings.t("north.magnetic", lang)
         else -> Strings.t("north.true", lang)
@@ -179,7 +179,7 @@ private fun CompassScreen(vm: CompassViewModel) {
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "Declination: $declText",
+                    text = Strings.t("declination.label", lang, mapOf("value" to declText)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
