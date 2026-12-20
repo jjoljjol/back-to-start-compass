@@ -37,16 +37,23 @@ jobs:
         env:
           GRADLE_USER_HOME: /tmp/gradle-home
         run: |
-          set -euo pipefail
           curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
           unzip -q /tmp/gradle.zip -d /tmp
           cd android
-          /tmp/gradle-8.9/bin/gradle wrapper --gradle-version 8.9 --distribution-type bin --no-daemon --configure-on-demand
+          if ! /tmp/gradle-8.9/bin/gradle wrapper --gradle-version 8.9 --distribution-type bin --no-daemon --configure-on-demand > /tmp/gradle.log 2>&1; then
+            tail -n 25 /tmp/gradle.log | while IFS= read -r line; do echo "::error::gradle: $line"; done
+            exit 1
+          fi
 
       - name: Commit and push
         run: |
-          set -euo pipefail
           rm -rf .patch-apply .github/workflows/apply-diff-native.yml
           git -c user.name="Freebuff" -c user.email="noreply@freebuff.com" add -A
-          git -c user.name="Freebuff" -c user.email="noreply@freebuff.com" commit -m "feat: Android + Wear OS Phase 0 scaffold and MVP core"
-          git push origin HEAD:freebuff/back-to-start-compass-native-phase0
+          if ! git -c user.name="Freebuff" -c user.email="noreply@freebuff.com" commit -m "feat: Android + Wear OS Phase 0 scaffold and MVP core" > /tmp/commit.log 2>&1; then
+            tail -n 10 /tmp/commit.log | while IFS= read -r line; do echo "::error::commit: $line"; done
+            exit 1
+          fi
+          if ! git push origin HEAD:freebuff/back-to-start-compass-native-phase0 > /tmp/push.log 2>&1; then
+            tail -n 10 /tmp/push.log | while IFS= read -r line; do echo "::error::push: $line"; done
+            exit 1
+          fi
