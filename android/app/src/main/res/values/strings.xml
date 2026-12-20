@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Back to Start Compass</string>
+    <string name="tracking_notification_text">Location tracking is on (%1$ds)</string>
+    <string name="tracking_channel_name">Location tracking</string>
+    <string name="tracking_channel_description">Shown while the app tracks your position back to the start point.</string>
 </resources>

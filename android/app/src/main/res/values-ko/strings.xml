@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_notification_text">위치 추적 중 (%1$ds)</string>
+    <string name="tracking_channel_name">위치 추적</string>
+    <string name="tracking_channel_description">출발점까지의 위치를 추적하는 동안 표시됩니다.</string>
+</resources>

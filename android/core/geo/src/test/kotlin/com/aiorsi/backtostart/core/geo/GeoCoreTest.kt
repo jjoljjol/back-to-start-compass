@@ -203,7 +203,10 @@ class GeoCoreTest {
         assertEquals(45.0, trueToMagnetic(45.0, null))
         assertEquals("+8.5° east", formatDeclination(8.5))
         assertEquals("−7.2° west", formatDeclination(-7.2))
-        assertEquals("", formatDeclination(null))
+        assertEquals("+8.5° east", formatDeclination(8.5, "en"))
+        assertEquals("+8.5° 동", formatDeclination(8.5, "ko"))
+        assertEquals("−7.2° 서", formatDeclination(-7.2, "ko"))
+        assertEquals("", formatDeclination(null, "ko"))
     }
 
     @Test
@@ -403,6 +406,8 @@ class GeoCoreTest {
         assertTrue(confirm.contains("±42 m") && confirm.contains("30 m"))
         assertTrue(Strings.t("sensor.unreliable", "ko").contains("센서"))
         assertTrue(Strings.t("safety.notice", "en").contains("Not a safety"))
+        assertEquals("Declination: +8.5° east", Strings.t("declination.label", "en", mapOf("value" to "+8.5° east")))
+        assertEquals("편각: +8.5° 동", Strings.t("declination.label", "ko", mapOf("value" to "+8.5° 동")))
         assertEquals("missing.key", Strings.t("missing.key", "en"))
         assertEquals(listOf("en", "ko"), SUPPORTED_LANGS)
     }

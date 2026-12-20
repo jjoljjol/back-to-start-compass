@@ -148,11 +148,12 @@ fun trueToMagnetic(deg: Double, declinationDeg: Double?): Double {
     return normalizeDeg(deg - d)
 }
 
-/** Format declination for display, e.g. "+8.5° east" or "−7.2° west". */
-fun formatDeclination(declinationDeg: Double?): String {
+/** Format declination for display, e.g. "+8.5° east" or "−7.2° west" ("+8.5° 동" / "−7.2° 서" in Korean). */
+fun formatDeclination(declinationDeg: Double?, lang: String = DEFAULT_LANG): String {
     val d = normalizeDeclination(declinationDeg) ?: return ""
     val absText = String.format(Locale.US, "%.1f", abs(d))
-    val dir = if (d >= 0.0) "east" else "west"
+    val ko = lang == "ko"
+    val dir = if (d >= 0.0) (if (ko) "동" else "east") else (if (ko) "서" else "west")
     val sign = if (d >= 0.0) "+" else "−"
     return "$sign$absText° $dir"
 }

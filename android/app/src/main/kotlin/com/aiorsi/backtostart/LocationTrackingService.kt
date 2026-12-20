@@ -65,6 +65,7 @@ object LocationBus {
 class LocationTrackingService : Service() {
 
     private lateinit var fused: FusedLocationProviderClient
+    private val trailRecorder by lazy { TrailRecorderProvider.get(applicationContext) }
     private var intervalSec: Int = DEFAULT_INTERVAL_SEC
 
     private val callback = object : LocationCallback() {
@@ -90,6 +91,7 @@ class LocationTrackingService : Service() {
                 altitude = if (loc.hasAltitude()) loc.altitude else null,
             )
             if (!isValidPoint(point)) return
+            trailRecorder.onFix(point, intervalSec)
             LocationBus.publishFix(
                 LocationFix(
                     point = point,
@@ -158,7 +160,7 @@ class LocationTrackingService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_compass)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText("Location tracking is on (${intervalSec}s)")
+            .setContentText(getString(R.string.tracking_notification_text, intervalSec))
             .setContentIntent(openApp)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -179,10 +181,10 @@ class LocationTrackingService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Location tracking",
+            getString(R.string.tracking_channel_name),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Shown while the app tracks your position back to the start point."
+            description = getString(R.string.tracking_channel_description)
         }
         manager.createNotificationChannel(channel)
     }
