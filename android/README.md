@@ -34,6 +34,7 @@ Versions are pinned to stable releases verified on Google Maven, Maven Central a
 | AndroidX Wear | 1.4.0 |
 | Activity Compose | 1.10.0 |
 | Lifecycle | 2.8.7 |
+| androidx.fragment | 1.2.1 (explicit in `:app`; `:wear` resolves 1.2.4 via `androidx.wear:wear`) |
 
 All versions are declared in `gradle/libs.versions.toml`.
 
@@ -54,6 +55,36 @@ cd android
 ```
 
 The Gradle wrapper is included (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`).
+
+## Release build (R8 / minify)
+
+Both `:app` and `:wear` release build types enable R8 code shrinking and resource shrinking
+(`isMinifyEnabled = true`, `isShrinkResources = true`) with
+`proguard-android-optimize.txt` plus the module's own `proguard-rules.pro`. This is required
+for Play Console's "DEX code optimization" check (code minification ratio).
+
+The app code has no reflection, serialization library (kotlinx.serialization, Gson, Moshi),
+Parcelable or WebView JS bridge. The only name-based lookups are
+
+- `CompassViewModel(Application)` created by the default ViewModel factory behind
+  `by viewModels()`, and
+- the manifest-declared components (`MainActivity`, `LocationTrackingService`,
+  `PhoneWearListenerService`, `WearMainActivity`), which AGP keeps from the manifest and the
+  rules files pin as a defensive copy.
+
+See `app/proguard-rules.pro` and `wear/proguard-rules.pro` for the full audit.
+
+`androidx.fragment` is declared explicitly in `:app` at 1.2.1. `play-services-basement` 18.4.0
+(through Play Services Location / Wearable) pulls `androidx.fragment:fragment:1.1.0`, which Play
+Console flags (recommended 1.2.1+). The `:wear` module already resolves 1.2.4 through
+`androidx.wear:wear:1.4.0`, so it needs no override.
+
+The phone app calls `enableEdgeToEdge()` and pads its scrollable content with
+`WindowInsets.safeDrawing`, so on Android 15+ (edge-to-edge enforced for targetSdk 35+) the
+content stays clear of the status and navigation bars.
+
+Current version: `versionCode 3`, `versionName "0.1.2-native"` (both modules). Play Console
+release-note drafts are in `android/RELEASE_NOTES.md`.
 
 ## What is NOT in CI
 
