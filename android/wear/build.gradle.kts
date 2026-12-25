@@ -12,13 +12,20 @@ android {
         applicationId = "com.aiorsi.backtostart.wear"
         minSdk = 30
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1-native"
+        versionCode = 3
+        versionName = "0.1.2-native"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Same R8 hardening as the phone app. androidx.fragment resolves to 1.2.4 here
+            // through androidx.wear:wear 1.4.0, which already satisfies the 1.2.1+ guideline.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 

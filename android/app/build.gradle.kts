@@ -12,13 +12,20 @@ android {
         applicationId = "com.aiorsi.backtostart"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1-native"
+        versionCode = 3
+        versionName = "0.1.2-native"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 code shrinking + obfuscation. Play Console requires the DEX code
+            // optimization (minification) ratio to meet its threshold.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 
@@ -47,6 +54,9 @@ dependencies {
     implementation(project(":core:data"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
+    // Explicitly raise androidx.fragment: play-services-basement 18.4.0 pulls fragment 1.1.0,
+    // which Play Console flags (recommended 1.2.1+). Gradle picks the highest requested version.
+    implementation(libs.androidx.fragment)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
