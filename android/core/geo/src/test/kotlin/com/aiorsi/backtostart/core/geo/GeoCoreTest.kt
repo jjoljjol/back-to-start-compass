@@ -406,6 +406,17 @@ class GeoCoreTest {
         assertTrue(confirm.contains("±42 m") && confirm.contains("30 m"))
         assertTrue(Strings.t("sensor.unreliable", "ko").contains("센서"))
         assertTrue(Strings.t("safety.notice", "en").contains("Not a safety"))
+        // Guidance hints shown before a fix (and after the location permission is denied).
+        for (key in listOf("hint.startTracking", "permission.denied")) {
+            for (lang in SUPPORTED_LANGS) {
+                val text = Strings.t(key, lang)
+                assertTrue(text.isNotBlank() && text != key, "missing $key for $lang")
+            }
+        }
+        assertTrue(Strings.t("hint.startTracking", "en").contains("Start tracking"))
+        assertTrue(Strings.t("hint.startTracking", "ko").contains("추적 시작"))
+        assertTrue(Strings.t("permission.denied", "en").contains("Location permission"))
+        assertTrue(Strings.t("permission.denied", "ko").contains("위치 권한"))
         assertEquals("Declination: +8.5° east", Strings.t("declination.label", "en", mapOf("value" to "+8.5° east")))
         assertEquals("편각: +8.5° 동", Strings.t("declination.label", "ko", mapOf("value" to "+8.5° 동")))
         assertEquals("missing.key", Strings.t("missing.key", "en"))
