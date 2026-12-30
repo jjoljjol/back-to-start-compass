@@ -98,6 +98,7 @@ private fun CompassScreen(vm: CompassViewModel) {
     val intervalSec by vm.intervalSec.collectAsStateWithLifecycle()
 
     var pendingStart by remember { mutableStateOf(false) }
+    var permissionDenied by remember { mutableStateOf(false) }
     var showAccuracyDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
 
@@ -106,7 +107,13 @@ private fun CompassScreen(vm: CompassViewModel) {
     ) { result ->
         val granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
             result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (pendingStart && granted) vm.startTracking()
+        if (granted) {
+            permissionDenied = false
+            if (pendingStart) vm.startTracking()
+        } else if (pendingStart) {
+            // The user declined the location permission prompt: explain what is missing.
+            permissionDenied = true
+        }
         pendingStart = false
     }
 
@@ -180,6 +187,15 @@ private fun CompassScreen(vm: CompassViewModel) {
                     )
                 }
 
+                if (fix == null && !tracking) {
+                    Text(
+                        text = Strings.t(if (permissionDenied) "permission.denied" else "hint.startTracking", lang),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (permissionDenied) Color(0xFFD97706) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+
                 Text(
                     text = northText,
                     style = MaterialTheme.typography.bodyMedium,
@@ -247,6 +263,7 @@ private fun CompassScreen(vm: CompassViewModel) {
                                 Manifest.permission.ACCESS_COARSE_LOCATION,
                             ) == PackageManager.PERMISSION_GRANTED
                             if (hasFine || hasCoarse) {
+                                permissionDenied = false
                                 vm.startTracking()
                             } else {
                                 pendingStart = true

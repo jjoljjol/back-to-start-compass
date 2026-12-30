@@ -83,7 +83,7 @@ The phone app calls `enableEdgeToEdge()` and pads its scrollable content with
 `WindowInsets.safeDrawing`, so on Android 15+ (edge-to-edge enforced for targetSdk 35+) the
 content stays clear of the status and navigation bars.
 
-Current version: `versionCode 3`, `versionName "0.1.2-native"` (both modules). Play Console
+Current version: `versionCode 4`, `versionName "0.1.3-native"` (both modules). Play Console
 release-note drafts are in `android/RELEASE_NOTES.md`.
 
 ## What is NOT in CI

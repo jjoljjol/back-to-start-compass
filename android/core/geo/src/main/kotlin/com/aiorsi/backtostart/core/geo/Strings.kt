@@ -31,6 +31,8 @@ object Strings {
         "tracking.stop" to "Stop tracking",
         "status.waitingFix" to "Waiting for a GPS fix",
         "status.noStart" to "No start point saved yet",
+        "hint.startTracking" to "Tap \"Start tracking\" first to get your current location, then save it as the start point.",
+        "permission.denied" to "Location permission is needed to get your current position. Allow location access in Settings.",
     )
 
     private val ko: Map<String, String> = mapOf(
@@ -58,6 +60,8 @@ object Strings {
         "tracking.stop" to "추적 중지",
         "status.waitingFix" to "GPS 위치를 기다리는 중",
         "status.noStart" to "저장된 출발점이 없습니다",
+        "hint.startTracking" to "「추적 시작」을 누르면 현재 위치를 받아 출발점으로 저장할 수 있습니다.",
+        "permission.denied" to "현재 위치를 받으려면 위치 권한이 필요합니다. 설정에서 위치 권한을 허용해 주세요.",
     )
 
     /** Map a BCP 47 language tag to a supported UI language. */
